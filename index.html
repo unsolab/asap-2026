@@ -288,10 +288,15 @@
     .pill.green { background: var(--accent-green-soft); color: var(--accent-green); }
 
     /* Lista de 5 decisiones */
+    /* Grilla 1 destacada (ancho completo) + 2x2: evita scroll vertical en proyección 16:9 (1280x720) */
     .decision-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.78rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.72rem;
+    }
+
+    .decision-list .decision-item.featured {
+      grid-column: 1 / -1;
     }
 
     .decision-item {
@@ -561,6 +566,18 @@
       font-size: 0.88rem;
       color: var(--text-muted);
     }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Encabezado y pie institucional: solo visibles en la exportación impresa / PDF */
+    .print-header,
+    .print-footer { display: none; }
 
     /* Pestañas del Toolkit */
     .tabs {
@@ -1022,7 +1039,224 @@
       footer { padding: 0.65rem 1rem; }
       .footer-meta { display: none; }
       .diag-layout, .dual-track { grid-template-columns: 1fr; }
+      .decision-list { grid-template-columns: 1fr; }
       .modal-content { padding: 1.15rem; }
+    }
+
+    /* ================= VISTA DE IMPRESIÓN / EXPORTACIÓN PDF ================= */
+    @page {
+      size: A4;
+      margin: 13mm 13mm 15mm;
+    }
+
+    @media print {
+      /* Paleta de alto contraste sobre blanco, independiente del tema activo */
+      :root,
+      [data-theme="dark"],
+      [data-theme="light"] {
+        --bg: #ffffff;
+        --bg-elevated: #ffffff;
+        --bg-card: #ffffff;
+        --bg-card-alt: #f1f5f9;
+        --accent: #003366;
+        --accent-soft: rgba(0, 51, 102, 0.07);
+        --accent-green: #047857;
+        --accent-green-soft: rgba(4, 120, 87, 0.09);
+        --accent-amber: #92400e;
+        --accent-amber-soft: rgba(146, 64, 14, 0.08);
+        --accent-red: #b91c1c;
+        --accent-red-soft: rgba(185, 28, 28, 0.07);
+        --text: #111827;
+        --text-strong: #000000;
+        --text-muted: #374151;
+        --border: #9ca3af;
+        --border-strong: #003366;
+        --shadow: none;
+        --logo-u: #003366;
+        --logo-spiral: #003366;
+        --code-bg: #ffffff;
+      }
+
+      html { font-size: 13.5px; }
+
+      html, body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+
+      body {
+        display: block;
+        min-height: 0;
+        overflow: visible;
+      }
+
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Elementos de presentación que nunca se imprimen */
+      .progress-track,
+      footer,
+      #speaker-panel { display: none !important; }
+
+      header { position: static; }
+
+      /* --- Impresión de la Guía Ejecutiva (modal abierto) --- */
+      body.guide-open > header,
+      body.guide-open > main { display: none !important; }
+
+      body.guide-open #toolkit-modal {
+        position: static !important;
+        display: block !important;
+        inset: auto;
+        background: #ffffff !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      body.guide-open .modal-content {
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: #ffffff;
+      }
+
+      .modal-header,
+      .tabs,
+      .copy-feedback,
+      .graph-nav button,
+      .modal-content button:not(.scenario-btn) { display: none !important; }
+
+      /* Encabezado institucional del documento */
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 1rem;
+        border-bottom: 2.5px solid #003366;
+        padding-bottom: 0.7rem;
+        margin-bottom: 1rem;
+      }
+
+      .print-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .print-brand-title {
+        font-size: 1.32rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #003366;
+        white-space: nowrap;
+      }
+
+      .print-meta {
+        text-align: right;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        color: #374151;
+      }
+
+      .print-meta strong {
+        display: block;
+        font-size: 0.92rem;
+        color: #000000;
+      }
+
+      .print-section {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: #003366;
+      }
+
+      .print-footer {
+        display: block;
+        margin-top: 1.1rem;
+        padding-top: 0.6rem;
+        border-top: 1px solid #9ca3af;
+        font-size: 0.74rem;
+        line-height: 1.45;
+        color: #374151;
+        break-inside: avoid;
+      }
+
+      .print-footer .safe-url {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: #003366;
+      }
+
+      .pro-banner { border-color: #003366; }
+
+      /* Selectores interactivos: solo se imprime la opción activa como rótulo */
+      .scenario-bar { margin-bottom: 0.6rem; }
+      .scenario-bar .scenario-btn:not(.active) { display: none !important; }
+      .scenario-bar .scenario-btn.active,
+      [data-theme="dark"] .scenario-bar .scenario-btn.active {
+        background: #ffffff !important;
+        color: #003366 !important;
+        border: 1.5px solid #003366 !important;
+        border-radius: 6px;
+        font-weight: 700;
+        padding: 0.3rem 0.65rem;
+      }
+
+      /* Tab 1: Termómetro */
+      .diag-layout { grid-template-columns: 1.3fr 1fr; gap: 1rem; }
+      .score-panel { position: static; border: 1.5px solid #003366; }
+      .check-row { border-color: #cbd5e1; }
+      .check-row,
+      .prio-list li,
+      .gate-alert,
+      .score-panel { break-inside: avoid; }
+
+      /* Tab 2: Grafo de crisis */
+      .graph-stage {
+        overflow: visible;
+        border: 1px solid #9ca3af;
+        break-inside: avoid;
+      }
+      .graph-svg { min-width: 0; }
+      .g-edge { stroke: #6b7280; stroke-opacity: 0.6; }
+      .g-edge.active-edge { stroke: #003366; stroke-opacity: 1; }
+      .g-node rect { stroke: #6b7280; }
+      .g-node.active-node rect { stroke: #003366; fill: #e8eef6; }
+      .crisis-alert,
+      .track-card { break-inside: avoid; }
+      .graph-nav { justify-content: flex-start; color: #111827; }
+
+      /* Tab 3: Pliegos */
+      pre.clause {
+        border: 1px solid #9ca3af;
+        background: #ffffff;
+        color: #000000;
+        font-size: 0.8rem;
+      }
+
+      /* Tab 4: Compliance */
+      .table-wrap { overflow: visible; border-color: #9ca3af; }
+      table.compliance-table { min-width: 0; font-size: 0.8rem; }
+      table.compliance-table thead { display: table-header-group; }
+      table.compliance-table tr { break-inside: avoid; }
+      table.compliance-table th { background: #e8eef6; color: #003366; }
+      .compliance-section-title { break-after: avoid; }
+
+      /* --- Impresión de la slide activa (sin Guía abierta) --- */
+      body:not(.guide-open) #toolkit-modal { display: none !important; }
+      body:not(.guide-open) main { padding: 1rem 0; display: block; }
+      .card, .decision-item, .quote-box { break-inside: avoid; }
     }
   </style>
 </head>
@@ -1111,7 +1345,7 @@
     </section>
 
     <!-- SLIDE 3: ESCALA DE AMENAZA -->
-    <section class="slide" data-time="03:30 – 05:30" data-notes="Contexto breve en números sin abrumar: hoy los ataques están automatizados. La ventana para parchar una vulnerabilidad crítica bajó a 24-48 horas por el uso de IA. Pretender que el mismo empleado que instala impresoras o resetea claves defienda al Estado de esto es injusto y fiscalmente suicida.">
+    <section class="slide" data-time="03:30 – 04:15" data-notes="PASADA RÁPIDA (45 s) · NO LEER LOS NÚMEROS: solo contextualizar que los ataques hoy están automatizados con IA y que la ventana para parchar una falla crítica bajó a 24-48 hs. Remate de una línea: no se le puede pedir eso al mismo empleado que instala impresoras. Pasar directo a los casos reales (Slide 4).">
       <div class="kicker">02 · El escenario actual</div>
       <h2>Qué cambió en la superficie de ataque del Estado</h2>
       <div class="grid-3">
@@ -1134,7 +1368,7 @@
     </section>
 
     <!-- SLIDE 4: TRES GOLPES A LA CAJA -->
-    <section class="slide" data-time="05:30 – 10:30" data-notes="CASOS REALES: 'Uno tiende a pensar que esto pasa en películas.' 1) Program Consultores hace apenas un mes: un solo proveedor frenó múltiples haciendas municipales al mismo tiempo. 2) CNV: levantaron sistemas, pero 1,5 TB filtrados igual golpean reputación y mercado. 3) Costa Rica: Hacienda volvió al papel y formularios físicos para poder cobrar impuestos.">
+    <section class="slide" data-time="04:15 – 10:30" data-notes="CASOS REALES: 'Uno tiende a pensar que esto pasa en películas.' 1) Program Consultores hace apenas un mes: un solo proveedor frenó múltiples haciendas municipales al mismo tiempo. 2) CNV: levantaron sistemas, pero 1,5 TB filtrados igual golpean reputación y mercado. 3) Costa Rica: Hacienda volvió al papel y formularios físicos para poder cobrar impuestos.">
       <div class="kicker">03 · Cuando el ataque pega en la caja</div>
       <h2>Tres incidentes reales que explican el riesgo fiscal</h2>
       <div class="grid-3">
@@ -1176,7 +1410,7 @@
     </section>
 
     <!-- SLIDE 6: IA Y ACTIVOS DIGITALES -->
-    <section class="slide" data-time="13:00 – 15:30" data-notes="PUENTE CON EL PANEL: Venimos del panel de expediente electrónico e IA, y ahora vamos a escuchar sobre activos digitales y tokenización de activos reales (RWA) para provincias y municipios. Frase F1 sin frenos + advertencia: en activos tokenizados, una brecha ya no frena un trámite, compromete liquidez irreversible. No se puede administrar eso sin especialistas en ciberseguridad.">
+    <section class="slide" data-time="13:00 – 15:30" data-notes="PUENTE CON EL PANEL: Venimos del panel de expediente electrónico e IA, y ahora vamos a escuchar sobre activos digitales y tokenización de activos reales (RWA) para provincias y municipios. Frase F1 sin frenos + advertencia: en activos tokenizados, una brecha ya no frena un trámite, compromete liquidez irreversible. No se puede administrar eso sin especialistas en ciberseguridad. ANTES DE EMITIR cualquier instrumento subnacional, tres condiciones no negociables: 1) custodia institucional con firma múltiple (multi-sig: ningún funcionario solo puede mover fondos); 2) resguardo de llaves privadas en dispositivos seguros, segregados y con procedimiento de recuperación; 3) auditoría independiente previa de los contratos inteligentes.">
       <div class="kicker">05 · Inteligencia Artificial y Activos Digitales</div>
       <h2>Innovar sin ciberseguridad es acelerar sin frenos</h2>
       <div class="grid-2">
@@ -1188,19 +1422,19 @@
         <div class="card">
           <div class="pill amber">Activos Digitales y Tokenización</div>
           <h3>De frenar un trámite a comprometer liquidez</h3>
-          <p>Si provincias y municipios avanzan hacia instrumentos tokenizados o activos digitales para financiarse, la custodia criptográfica y la seguridad operativa exigen especialistas dedicados: en blockchain las transferencias son irreversibles.</p>
+          <p>Si provincias y municipios avanzan hacia instrumentos tokenizados o activos digitales para financiarse, se requieren especialistas dedicados y tres resguardos previos a cualquier emisión subnacional: <strong>custodia institucional con firma múltiple (multi-sig)</strong>, resguardo segregado de llaves privadas y auditoría de los contratos inteligentes. En blockchain las transferencias son irreversibles.</p>
         </div>
       </div>
     </section>
 
     <!-- SLIDE 7: 5 DECISIONES DE PRESUPUESTO -->
-    <section class="slide" data-time="15:30 – 18:30" data-notes="PUNTO CENTRAL: 'Ustedes no tienen que volverse técnicos ni bajar una checklist para hacerla a mano. Así como no le piden a un abogado que firme un balance ni a un contador que proyecte un puente, el diagnóstico, los protocolos y las cláusulas técnicas los hace un profesional de ciberseguridad. El rol de quien maneja el presupuesto es habilitar la partida para contratarlos y respaldar sus decisiones.' RECORDAR: Todo esto tiene respaldo en Ley 24.156, DA 641/21, disposiciones del CNC, NIST CSF 2.0 e ISO 27001 (el detalle de compliance queda en la web).">
+    <section class="slide" data-time="15:30 – 18:30" data-notes="PUNTO CENTRAL: 'Ustedes no tienen que volverse técnicos ni bajar una checklist para hacerla a mano. Así como no le piden a un abogado que firme un balance ni a un contador que proyecte un puente, el diagnóstico, los protocolos y las cláusulas técnicas los hace un profesional de ciberseguridad. El rol de quien maneja el presupuesto es habilitar la partida para contratarlos y respaldar sus decisiones.' ESCALA CHICA: '¿Y si soy un organismo o un municipio pequeño?' Dos mecanismos concretos: a) vincular entre un 8% y un 12% de todo proyecto de modernización o TIC a seguridad y continuidad (si se compra el sistema, se financia también cómo protegerlo y recuperarlo); b) consorcios regionales municipales o convenios de asistencia técnica con universidades nacionales para compartir el equipo profesional. RECORDAR: Todo esto tiene respaldo en Ley 24.156, DA 641/21, disposiciones del CNC, NIST CSF 2.0 e ISO 27001 (el detalle de compliance queda en la web).">
       <div class="kicker">06 · El rol del Estado: agenda ejecutable</div>
       <h2>5 decisiones presupuestarias: ustedes financian, los especialistas ejecutan</h2>
       <div class="decision-list">
         <div class="decision-item featured">
           <div class="decision-num">1</div>
-          <div><strong>Contratar profesionales de ciberseguridad:</strong> La primera partida es capital humano especializado (propio, compartido por consorcio municipal o vía convenios universitarios). El diagnóstico, el protocolo de crisis y las cláusulas técnicas <em>no se improvisan</em>: los diseña y opera un profesional de ciberseguridad, no el área de soporte general.</div>
+          <div><strong>Contratar profesionales de ciberseguridad:</strong> La primera partida es capital humano especializado. En organismos y municipios de menor escala: <strong>(a)</strong> vincular entre un <strong>8% y un 12%</strong> de todo proyecto de modernización/TIC a seguridad y continuidad, y <strong>(b)</strong> conformar consorcios regionales municipales o convenios de asistencia técnica con universidades nacionales. El diagnóstico, el protocolo de crisis y las cláusulas técnicas <em>no se improvisan</em>: los diseña y opera un profesional de ciberseguridad, no el área de soporte general.</div>
         </div>
         <div class="decision-item">
           <div class="decision-num">2</div>
@@ -1274,12 +1508,35 @@
   <!-- ================= MODAL GUÍA EJECUTIVA / TOOLKIT (3 PESTAÑAS) ================= -->
   <div id="toolkit-modal" onclick="if(event.target===this) closeToolkit()">
     <div class="modal-content">
+      <!-- Encabezado institucional (solo impresión / PDF) -->
+      <div class="print-header">
+        <div class="print-brand">
+          <svg id="print-spiral" width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"></svg>
+          <svg width="26" height="28" viewBox="0 0 100 106" aria-hidden="true">
+            <g fill="none" stroke="var(--logo-u)" stroke-width="2.7" stroke-linecap="butt">
+              <path d="M13 10 L23 16 L33 10 M13 18 L23 24 L33 18 M13 26 L23 32 L33 26 M13 34 L23 40 L33 34 M13 42 L23 48 L33 42 M13 50 L23 56 L33 50 M13 58 L23 64 L33 58" />
+              <path d="M14 66 L26 70 L34 64 M18 76 L30 78 L37 70 M25 85 L36 84 L42 75 M35 92 L44 89 L47 79 M46 96 L50 91 L53 79 M58 95 L57 88 L58 78 M69 90 L65 84 L63 75 M79 82 L72 77 L67 69 M85 71 L76 68 L69 62" />
+              <path d="M67 10 L77 16 L87 10 M67 18 L77 24 L87 18 M67 26 L77 32 L87 26 M67 34 L77 40 L87 34 M67 42 L77 48 L87 42 M67 50 L77 56 L87 50 M67 58 L77 64 L87 58" />
+            </g>
+          </svg>
+          <span class="print-brand-title">UNSOLAB · UNSO — ASAP 2026</span>
+        </div>
+        <div class="print-meta">
+          <strong>Guía Ejecutiva de Ciberseguridad para Administración Financiera Pública</strong>
+          Sección: <span class="print-section" id="print-section">1. Termómetro Presupuestario</span><br>
+          40° Seminario Nacional de Presupuesto Público · Paraná, Entre Ríos · <span id="print-date"></span>
+        </div>
+      </div>
+
       <div class="modal-header">
         <div>
           <h3>Guía Ejecutiva de Ciberseguridad para Administración Financiera Pública</h3>
           <p>UNSOLAB · Universidad Nacional Raúl Scalabrini Ortiz (UNSO) — 40° Seminario Nacional ASAP 2026</p>
         </div>
-        <button type="button" onclick="closeToolkit()">Cerrar ✕</button>
+        <div class="modal-actions">
+          <button type="button" class="primary" onclick="printGuide()" title="Exporta la pestaña activa como documento ejecutivo en blanco">Imprimir / Guardar PDF</button>
+          <button type="button" onclick="closeToolkit()">Cerrar ✕</button>
+        </div>
       </div>
 
       <div class="pro-banner">
@@ -1391,14 +1648,14 @@
               <rect width="120" height="72" />
               <text class="n-id" x="12" y="21">FASE 3B · CIBER</text>
               <text class="n-title" x="12" y="40">Forense</text>
-              <text class="n-sub" x="12" y="57">Especialistas / CSIRT</text>
+              <text class="n-sub" x="12" y="57" textLength="98" lengthAdjust="spacingAndGlyphs">Especialistas / CSIRT</text>
             </g>
 
             <g class="g-node" data-idx="5" transform="translate(644, 86)" onclick="selectNode(5)">
               <rect width="114" height="72" />
               <text class="n-id" x="12" y="21">FASE 4</text>
               <text class="n-title" x="12" y="40">Decisión</text>
-              <text class="n-sub" x="12" y="57">Ejecutiva y Legal</text>
+              <text class="n-sub" x="12" y="57" textLength="92" lengthAdjust="spacingAndGlyphs">Ejecutiva y Legal</text>
             </g>
 
             <g class="g-node" data-idx="6" transform="translate(766, 86)" onclick="selectNode(6)">
@@ -1544,6 +1801,12 @@
           <span class="copy-feedback" id="compliance-feedback">✓ Referencia normativa copiada</span>
         </div>
       </div>
+
+      <!-- Pie del documento (solo impresión / PDF) -->
+      <div class="print-footer">
+        <strong>Documento de referencia ejecutiva.</strong> El diagnóstico técnico, el diseño operativo de protocolos y la redacción definitiva de cláusulas deben ser ejecutados por profesionales de ciberseguridad (en planta, contratados o vía convenios universitarios).
+        Laboratorio de Ciberseguridad Ada Byron (UNSOLAB) · UNSO · Versión verificable en <span class="safe-url">unsolab.github.io/asap-2026</span> — escribí la dirección y verificá el dominio.
+      </div>
     </div>
   </div>
 
@@ -1565,8 +1828,9 @@
     /* =====================================================================
        1. ISOTIPO ESPIRAL UNSOLAB (SVG PROCEDURAL CON ADAPTACIÓN DE TEMA)
     ===================================================================== */
-    function renderUnsolabSpiral() {
-      const svg = document.getElementById('unsolab-spiral');
+    function renderUnsolabSpiral(targetId = 'unsolab-spiral') {
+      const svg = document.getElementById(targetId);
+      if (!svg) return;
       svg.innerHTML = '';
       const arms = 18;
       const dotsPerArm = 13;
@@ -1658,11 +1922,13 @@
     ===================================================================== */
     function openToolkit(tabId) {
       document.getElementById('toolkit-modal').classList.add('visible');
+      document.body.classList.add('guide-open');
       if (tabId) switchTab(tabId);
     }
 
     function closeToolkit() {
       document.getElementById('toolkit-modal').classList.remove('visible');
+      document.body.classList.remove('guide-open');
       if (window.location.hash === '#guia' || window.location.hash === '#toolkit') {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -1672,6 +1938,31 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
     }
+
+    /* Impresión / PDF de la pestaña activa de la Guía Ejecutiva */
+    const ORIGINAL_TITLE = document.title;
+
+    function preparePrintHeader() {
+      if (!document.body.classList.contains('guide-open')) return;
+      const activeTab = document.querySelector('.tab-btn.active');
+      const sectionName = activeTab ? activeTab.textContent.trim() : '';
+      document.getElementById('print-section').textContent = sectionName;
+      document.getElementById('print-date').textContent = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' });
+      // Nombre sugerido del PDF al usar "Guardar como PDF"
+      document.title = `Guía Ejecutiva Ciberseguridad — ${sectionName.replace(/^\d+\.\s*/, '')} — UNSOLAB · UNSO — ASAP 2026`;
+    }
+
+    function restoreTitleAfterPrint() {
+      document.title = ORIGINAL_TITLE;
+    }
+
+    function printGuide() {
+      preparePrintHeader();
+      window.print();
+    }
+
+    window.addEventListener('beforeprint', preparePrintHeader);
+    window.addEventListener('afterprint', restoreTitleAfterPrint);
 
     /* =====================================================================
        4. TAB 1: TERMÓMETRO PRESUPUESTARIO (CON CAPITAL HUMANO COMO BASE)
@@ -2385,6 +2676,7 @@ CLÁUSULA [X] — SEGURIDAD EN EL DESARROLLO, DESPLIEGUE Y MANTENIMIENTO DE SIST
 
     // Inicialización
     renderUnsolabSpiral();
+    renderUnsolabSpiral('print-spiral');
     updateSlide();
     renderDiagnosticChecklist();
     renderScenarioBar();
