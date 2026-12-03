@@ -259,6 +259,35 @@
     .metric.red { color: var(--accent-red); }
     .metric.green { color: var(--accent-green); }
 
+    /* Atribución de fuentes de métricas (Slide 3) */
+    .metric-source {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 0.6rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed var(--border);
+      letter-spacing: 0.01em;
+      line-height: 1.4;
+    }
+
+    .card.card-sourced {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.card-sourced .metric-source { margin-top: auto; }
+    .card.card-sourced p { margin-bottom: 0.6rem; }
+
+    .sources-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 0.85rem;
+    }
+
+    .sources-note strong { color: var(--text); }
+
     .quote-box {
       border-left: 4px solid var(--accent);
       background: var(--bg-card-alt);
@@ -297,6 +326,15 @@
 
     .decision-list .decision-item.featured {
       grid-column: 1 / -1;
+    }
+
+    /* Proyección 16:9 de baja altura (1280x720): compacta solo la grilla de decisiones de la Slide 7 */
+    @media screen and (max-height: 760px) and (min-width: 821px) {
+      .decision-list { gap: 0.6rem; }
+      .decision-list .decision-item {
+        padding: 0.78rem 1.1rem;
+        line-height: 1.42;
+      }
     }
 
     .decision-item {
@@ -1345,26 +1383,30 @@
     </section>
 
     <!-- SLIDE 3: ESCALA DE AMENAZA -->
-    <section class="slide" data-time="03:30 – 04:15" data-notes="PASADA RÁPIDA (45 s) · NO LEER LOS NÚMEROS: solo contextualizar que los ataques hoy están automatizados con IA y que la ventana para parchar una falla crítica bajó a 24-48 hs. Remate de una línea: no se le puede pedir eso al mismo empleado que instala impresoras. Pasar directo a los casos reales (Slide 4).">
+    <section class="slide" data-time="03:30 – 04:15" data-notes="PASADA RÁPIDA (45 s) · NO LEER LOS NÚMEROS: solo contextualizar que los ataques hoy están automatizados con IA y que la ventana para parchar una falla crítica bajó a 24-48 hs. ACTUALIDAD (una frase): 'Anteayer, 2 de diciembre de 2026, la NSA emitió una alerta urgente tras hallazgos de laboratorios de IA que acortan la vida útil del cifrado actual: la estrategia de los atacantes es recolectar hoy para descifrar mañana.' (Sin alarmismo: no rompe hoy el cifrado, pero adelanta los plazos de migración). Remate de una línea: no se le puede pedir eso al mismo empleado que instala impresoras. Pasar directo a los casos reales (Slide 4). Si preguntan por las cifras: fuentes al pie de la slide.">
       <div class="kicker">02 · El escenario actual</div>
       <h2>Qué cambió en la superficie de ataque del Estado</h2>
       <div class="grid-3">
-        <div class="card">
+        <div class="card card-sourced">
           <div class="metric">5.700 M</div>
           <h3>Intentos de ataque en Argentina</h3>
           <p>Volumen anual registrado sobre infraestructura local: el escaneo automatizado busca puertas abiertas las 24 horas.</p>
+          <div class="metric-source">Fuente: FortiGuard Labs (Fortinet)</div>
         </div>
-        <div class="card">
+        <div class="card card-sourced">
           <div class="metric amber">24 – 48 hs</div>
           <h3>Ventana de explotación con IA</h3>
           <p>Tiempo promedio desde que se publica una vulnerabilidad crítica hasta que se explota de forma masiva.</p>
+          <div class="metric-source">Fuente: FortiGuard Labs · tendencia: Mandiant M-Trends</div>
         </div>
-        <div class="card">
+        <div class="card card-sourced">
           <div class="metric red">~2.470</div>
-          <h3>Ataques semanales por organismo</h3>
-          <p>Promedio registrado en el sector público: la administración tributaria y financiera es blanco prioritario.</p>
+          <h3>Ataques semanales por organización</h3>
+          <p>Promedio por organización en Argentina (todos los sectores): el sector gobierno figura entre los más atacados.</p>
+          <div class="metric-source">Fuente: Check Point Research · 2026</div>
         </div>
       </div>
+      <p class="sources-note"><strong>Fuentes:</strong> FortiGuard Labs / Fortinet, Reporte Global sobre el Panorama de Amenazas (intentos de ataque en Argentina y tiempo de explotación de vulnerabilidades críticas) · Mandiant (Google Cloud), M-Trends (compresión del <em>time-to-exploit</em>) · Check Point Research, promedio de ataques semanales por organización en Argentina (2026).</p>
     </section>
 
     <!-- SLIDE 4: TRES GOLPES A LA CAJA -->
@@ -1428,7 +1470,7 @@
     </section>
 
     <!-- SLIDE 7: 5 DECISIONES DE PRESUPUESTO -->
-    <section class="slide" data-time="15:30 – 18:30" data-notes="PUNTO CENTRAL: 'Ustedes no tienen que volverse técnicos ni bajar una checklist para hacerla a mano. Así como no le piden a un abogado que firme un balance ni a un contador que proyecte un puente, el diagnóstico, los protocolos y las cláusulas técnicas los hace un profesional de ciberseguridad. El rol de quien maneja el presupuesto es habilitar la partida para contratarlos y respaldar sus decisiones.' ESCALA CHICA: '¿Y si soy un organismo o un municipio pequeño?' Dos mecanismos concretos: a) vincular entre un 8% y un 12% de todo proyecto de modernización o TIC a seguridad y continuidad (si se compra el sistema, se financia también cómo protegerlo y recuperarlo); b) consorcios regionales municipales o convenios de asistencia técnica con universidades nacionales para compartir el equipo profesional. RECORDAR: Todo esto tiene respaldo en Ley 24.156, DA 641/21, disposiciones del CNC, NIST CSF 2.0 e ISO 27001 (el detalle de compliance queda en la web).">
+    <section class="slide" data-time="15:30 – 18:30" data-notes="PUNTO CENTRAL: 'Ustedes no tienen que volverse técnicos ni bajar una checklist para hacerla a mano. Así como no le piden a un abogado que firme un balance ni a un contador que proyecte un puente, el diagnóstico, los protocolos y las cláusulas técnicas los hace un profesional de ciberseguridad. El rol de quien maneja el presupuesto es habilitar la partida para contratarlos y respaldar sus decisiones.' ESCALA CHICA: '¿Y si soy un organismo o un municipio pequeño?' Dos mecanismos concretos: a) vincular entre un 8% y un 12% de todo proyecto de modernización o TIC a seguridad y continuidad (si se compra el sistema, se financia también cómo protegerlo y recuperarlo); b) consorcios regionales municipales o convenios de asistencia técnica con universidades nacionales para compartir el equipo profesional. PLIEGOS Y COMPRAS TIC (punto 4): sumar agilidad criptográfica y preparación poscuántica (PQC / CNSA 2.0) en hardware, firmware y software crítico. Impacto fiscal directo que advirtió la NSA el 2 de diciembre: licitar hoy equipamiento sin capacidad de actualización criptográfica condena al organismo a reemplazar hardware de forma anticipada y costosa. Que el pliego exija actualizar algoritmos por firmware, no cambiar el equipo. RECORDAR: Todo esto tiene respaldo en Ley 24.156, DA 641/21, disposiciones del CNC, NIST CSF 2.0 e ISO 27001 (el detalle de compliance queda en la web).">
       <div class="kicker">06 · El rol del Estado: agenda ejecutable</div>
       <h2>5 decisiones presupuestarias: ustedes financian, los especialistas ejecutan</h2>
       <div class="decision-list">
@@ -1446,7 +1488,7 @@
         </div>
         <div class="decision-item">
           <div class="decision-num">4</div>
-          <div><strong>Incorporar revisión de ciberseguridad en pliegos:</strong> Ninguna licitación de software o nube pública debería aprobarse sin dictamen técnico de un especialista que incluya aislamiento de datos y notificación de incidentes en 24 hs.</div>
+          <div><strong>Pliegos con ciberseguridad y agilidad criptográfica:</strong> Dictamen de un especialista en toda compra TIC (aislamiento de datos, incidentes en 24 hs) y preparación poscuántica <strong>(PQC / CNSA 2.0)</strong> en hardware, firmware y software crítico: sin actualización criptográfica, habrá que reemplazar equipos antes de tiempo.</div>
         </div>
         <div class="decision-item">
           <div class="decision-num">5</div>
@@ -1699,6 +1741,7 @@
         <div class="scenario-bar">
           <button type="button" class="scenario-btn active" id="clause-btn-saas" onclick="selectClause('saas')">Modalidad A · Software como Servicio (SaaS / Nube / Proveedor Compartido)</button>
           <button type="button" class="scenario-btn" id="clause-btn-onprem" onclick="selectClause('onprem')">Modalidad B · Desarrollo a Medida / Infraestructura Propia</button>
+          <button type="button" class="scenario-btn" id="clause-btn-pqc" onclick="selectClause('pqc')">Complemento C · Agilidad Criptográfica y Ciclo de Vida de Hardware</button>
         </div>
 
         <div class="norm-tags" id="clause-norm-tags" style="margin-bottom:0.75rem;"></div>
@@ -2549,6 +2592,13 @@
         { t: 'OWASP ASVS / Top 10' },
         { t: 'ISO/IEC 27001 A.8.8 & A.8.25' },
         { t: 'CIS Controls v8' }
+      ],
+      pqc: [
+        { t: 'DA 641/21', arg: true },
+        { t: 'Disp. CNC 7/26 (ref.)', arg: true },
+        { t: 'NSA CNSA 2.0' },
+        { t: 'NIST FIPS 203 / 204 / 205' },
+        { t: 'ISO/IEC 27001 A.8.24' }
       ]
     };
 
@@ -2581,7 +2631,21 @@ CLÁUSULA [X] — SEGURIDAD EN EL DESARROLLO, DESPLIEGUE Y MANTENIMIENTO DE SIST
 
 4. Ciclo de vida y remediación de vulnerabilidades: Durante la garantía y mantenimiento, el Adjudicatario proveerá correcciones ante vulnerabilidades críticas en componentes propios o librerías de terceros dentro de un plazo máximo de setenta y dos (72) horas corridas desde su notificación o publicación oficial.
 
-5. Accesos de soporte supervisados: Todo acceso técnico del Adjudicatario a entornos del Organismo será nominal, temporal, autorizado caso por caso y monitoreado por el equipo de ciberseguridad, quedando prohibidos los accesos remotos permanentes sin supervisión.`
+5. Accesos de soporte supervisados: Todo acceso técnico del Adjudicatario a entornos del Organismo será nominal, temporal, autorizado caso por caso y monitoreado por el equipo de ciberseguridad, quedando prohibidos los accesos remotos permanentes sin supervisión.`,
+
+      pqc: `LINEAMIENTOS DE REFERENCIA — REVISAR Y ADECUAR CON PROFESIONALES DE CIBERSEGURIDAD Y LEGALES.
+APLICA COMO COMPLEMENTO DE LAS MODALIDADES A y B EN COMPRAS DE HARDWARE, FIRMWARE Y SOFTWARE DE INFRAESTRUCTURA CRÍTICA.
+MARCO DE REFERENCIA: DA 641/2021 · Disp. CNC 7/2026 (ref. cadena de suministro) · NSA CNSA 2.0 · NIST FIPS 203, 204 y 205 · ISO/IEC 27001:2022 (A.8.24).
+
+CLÁUSULA [X] — AGILIDAD CRIPTOGRÁFICA Y CICLO DE VIDA DE HARDWARE.
+
+1. Inventario criptográfico: El Adjudicatario declarará los algoritmos, longitudes de clave, certificados y bibliotecas criptográficas del hardware, firmware y software ofertado, incluyendo firmas de firmware y raíces de confianza en hardware.
+
+2. Agilidad criptográfica: La solución permitirá actualizar o sustituir sus algoritmos criptográficos mediante actualizaciones firmadas de firmware o software, sin requerir el reemplazo del equipamiento físico.
+
+3. Preparación poscuántica: El Adjudicatario presentará una hoja de ruta comprometida de soporte para algoritmos resistentes a computación cuántica estandarizados por NIST (FIPS 203, 204 y 205) y alineados con CNSA 2.0, a implementar dentro de la vida útil declarada del bien.
+
+4. Soporte durante la vida útil: Se garantizarán actualizaciones de seguridad y criptográficas durante toda la vida útil declarada. Su incumplimiento habilitará penalidades y la ejecución de las garantías, evitando el reemplazo anticipado de equipos a cargo del Organismo.`
     };
 
     let activeClause = 'saas';
@@ -2590,6 +2654,7 @@ CLÁUSULA [X] — SEGURIDAD EN EL DESARROLLO, DESPLIEGUE Y MANTENIMIENTO DE SIST
       activeClause = mode;
       document.getElementById('clause-btn-saas').classList.toggle('active', mode === 'saas');
       document.getElementById('clause-btn-onprem').classList.toggle('active', mode === 'onprem');
+      document.getElementById('clause-btn-pqc').classList.toggle('active', mode === 'pqc');
       document.getElementById('clause-text').textContent = CLAUSES[mode];
       const cRefs = CLAUSE_REFS[mode] || [];
       document.getElementById('clause-norm-tags').innerHTML = cRefs.map(r => `<span class="norm-tag ${r.arg ? 'arg' : ''}">${r.t}</span>`).join('');
